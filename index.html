@@ -44,7 +44,7 @@ button:disabled{opacity:.5}button:focus-visible,input:focus-visible,textarea:foc
 <script>
 (function(){
 var L=['Strongly agree','Agree','Neutral','Disagree','Strongly disagree'],YN=['Yes','No','Not sure'];
-var SEC=['About you','Awareness and perceptions','Agentic AI in investigations'];
+var SEC=['About you','Awareness and perceptions','Agentic AI in investigations','BNSS 2023 and agentic AI'];
 var Q=[
 {s:0,id:'age',t:'Age group',k:'r',o:['16-18','19-35','36-55','55 above']},
 {s:0,id:'gender',t:'Gender',k:'r',o:['Male','Female','Other']},
@@ -64,7 +64,17 @@ var Q=[
 {s:2,id:'consent',t:'Consent mechanisms should be required for AI-assisted interrogations.',k:'r',o:YN},
 {s:2,id:'oversight',t:'An independent oversight committee should monitor AI tools used in investigations.',k:'r',o:YN},
 {s:2,id:'sop',t:'I would be willing to integrate such a system into standard operating procedures.',k:'r',o:L},
-{s:2,id:'cmt',t:'Any additional comments or suggestions (optional)',k:'t',opt:1}];
+{s:3,id:'bnssAware',t:'How aware are you of the Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023, which replaced the Code of Criminal Procedure, 1973?',k:'r',o:['Not aware','Somewhat aware','Well aware']},
+{s:3,id:'s105',t:'AI-based tamper-evident logging can strengthen the audio-video recording of search and seizure required under Section 105 BNSS.',k:'r',o:L},
+{s:3,id:'s176',t:'AI-assisted forensic analysis can help police meet the forensic investigation and crime-scene videography requirement of Section 176(3) BNSS for serious offences.',k:'r',o:L},
+{s:3,id:'s173',t:'Electronic registration of information (e-FIR) under Section 173 BNSS would benefit from AI-assisted screening, with final verification by a police officer.',k:'r',o:L},
+{s:3,id:'s94',t:'The existing power under Section 94 BNSS to summon documents and electronic devices is a sufficient safeguard for AI-driven collection of digital evidence.',k:'r',o:L},
+{s:3,id:'s193',t:'Agentic AI can help police give victims timely progress updates within the 90-day period under Section 193(3)(ii) BNSS.',k:'r',o:L},
+{s:3,id:'s530',t:'Under Section 530 BNSS (proceedings in electronic mode), AI-processed evidence should be accepted only with provenance and validation records.',k:'r',o:L},
+{s:3,id:'bnssAdequate',t:'Do the current BNSS provisions adequately regulate the use of AI in criminal investigation?',k:'r',o:YN},
+{s:3,id:'bnssAmend',t:'Should the BNSS be amended to include express provisions on AI accountability, auditing and consent?',k:'r',o:YN},
+{s:3,id:'bnssChallenge',t:'Which is the biggest legal challenge in using agentic AI under the BNSS framework?',k:'r',o:['Admissibility of AI-generated evidence','Data protection and privacy','Algorithmic bias and fairness','Accountability for AI errors','Lack of officer training']},
+{s:3,id:'cmt',t:'Any additional comments or suggestions (optional)',k:'t',opt:1}];
 var A={},cur=0,app=document.getElementById('app');
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function card(q,n){var c=el('div','card');c.id='q_'+q.id;var h=el('div','q',(n+1)+'. '+q.t+' ');if(!q.opt){h.appendChild(el('i','','*'))}c.appendChild(h);
@@ -80,13 +90,14 @@ function next(btn){var bad=null;Q.forEach(function(q){if(q.s!==cur||q.opt)return
 if(bad){bad.scrollIntoView({behavior:'smooth',block:'center'});return}
 if(cur<SEC.length-1){cur++;show()}else submit(btn)}
 function csv(rows){var ids=Q.map(function(q){return q.id}).concat(['submitted']);function e(v){return '"'+String(v===undefined?'':v).replace(/"/g,'""')+'"'}return ids.join(',')+'\n'+rows.map(function(r){return ids.map(function(k){return e(r[k])}).join(',')}).join('\n')}
+async function save(n,t){try{var dl=await claude.use('downloads');if(dl){await dl.save({filename:n,data:t});return}}catch(e){}var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=n;document.body.appendChild(a);a.click();a.remove()}
 async function submit(btn){btn.disabled=true;btn.textContent='Submitting…';var r=Object.assign({},A,{submitted:new Date().toISOString()}),done=false;
 try{var db=await claude.use('db'),u=await claude.use('user'),id=u?await u.id():null;if(db&&id){await db.collection('responses').doc(id).set(r);done=true}}catch(e){}
 app.textContent='';var c=el('div','card head');
 if(done){c.appendChild(el('h1','ok','Response recorded ✔'));c.appendChild(el('p','m','Thank you for contributing to this research.'))}
 else{c.appendChild(el('h1','','Save your response'));c.appendChild(el('p','m','Your answers could not be sent online from this view. Please download them or email them to the researcher.'));
 var row=el('div','row');row.style.flexWrap='wrap';row.style.justifyContent='flex-start';
-var d=el('button','','Download CSV');d.onclick=async function(){try{var dl=await claude.use('downloads');if(!dl)throw 0;await dl.save({filename:'survey-response.csv',data:csv([r])})}catch(e){d.textContent='Download unavailable here'}};row.appendChild(d);
+var d=el('button','','Download CSV');d.onclick=async function(){await save('survey-response.csv',csv([r]))};row.appendChild(d);
 var body=Q.map(function(q){return q.t+'\n'+(r[q.id]===undefined?'-':r[q.id])}).join('\n\n');
 var a=el('a','btn g','Email researcher');a.href='mailto:132301114.ssl@saveetha.com?subject='+encodeURIComponent('Survey response: Agentic AI in criminal investigation')+'&body='+encodeURIComponent(body);row.appendChild(a);c.appendChild(row)}
 app.appendChild(c)}
@@ -96,7 +107,7 @@ try{var db=await claude.use('db'),s=await db.collection('responses').get(),rows=
 var c=el('div','card');c.appendChild(el('h2','','Responses: '+rows.length));
 Q.forEach(function(q){if(q.k==='t')return;c.appendChild(el('div','q',q.t));var cnt={};(q.k==='n'?[1,2,3,4,5,6,7,8,9,10]:q.o).forEach(function(o){cnt[o]=0});rows.forEach(function(r){if(cnt[r[q.id]]!==undefined)cnt[r[q.id]]++});
 Object.keys(cnt).forEach(function(k){var x=el('div','rb');x.appendChild(el('div','',k));var b=el('div'),i=el('i');i.style.width=(rows.length?cnt[k]/rows.length*100:0)+'%';b.appendChild(i);x.appendChild(b);x.appendChild(el('div','',String(cnt[k])));c.appendChild(x)})});
-var d=el('button','','Download all as CSV');d.onclick=async function(){try{var dl=await claude.use('downloads');await dl.save({filename:'survey-responses.csv',data:csv(rows)})}catch(e){d.textContent='Download unavailable'}};c.appendChild(d);o.appendChild(c)}
+var d=el('button','','Download all as CSV');d.onclick=async function(){await save('survey-responses.csv',csv(rows))};c.appendChild(d);o.appendChild(c)}
 catch(e){o.textContent='Could not load responses.'}};
 show();adm();
 })();
