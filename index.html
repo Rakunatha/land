@@ -1,114 +1,258 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Survey: Agentic AI in Criminal Investigation in India</title>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noise Pollution Monitor</title>
 <style>
-:root{--bg:#f0ebf8;--card:#fff;--ink:#202124;--mut:#5f6368;--p:#673ab7;--pl:#ede7f6;--ln:#dadce0;--err:#d93025;--ok:#188038;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17131f;--card:#241e31;--ink:#ece8f4;--mut:#b5aec4;--p:#b39ddb;--pl:#352b4d;--ln:#443a5c;--err:#ff8a80;--ok:#81c995}}
-:root[data-theme="dark"]{--bg:#17131f;--card:#241e31;--ink:#ece8f4;--mut:#b5aec4;--p:#b39ddb;--pl:#352b4d;--ln:#443a5c;--err:#ff8a80;--ok:#81c995}
-*,*::before,*::after{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:clamp(1rem,1.6vw,1.2rem);line-height:1.5;background-color:var(--bg)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--p);z-index:5}
-.w{max-width:760px;margin:0 auto;padding:1rem .8rem 4rem}
-.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:1.1rem 1.2rem;margin-bottom:.9rem}
-.head{border-top:10px solid var(--p)}
-h1{font-size:clamp(1.4rem,4vw,2rem);margin:0 0 .5rem;line-height:1.25}
-h2{font-size:1.2rem;margin:0 0 .2rem;color:var(--p)}
-.m{color:var(--mut);font-size:.92em;margin:.2rem 0}
-.q{font-weight:600;margin-bottom:.7rem}.q i{color:var(--err);font-style:normal}
-.card.bad{border-color:var(--err)}.er{display:none;color:var(--err);font-size:.88em;margin-top:.5rem}.bad .er{display:block}
-.o{display:flex;align-items:center;gap:.7rem;min-height:48px;padding:.3rem .5rem;border-radius:8px;cursor:pointer}
-.o:hover{background:var(--pl)}.o input{width:22px;height:22px;accent-color:var(--p);flex:none}
-.ns{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem}
-@media (min-width:520px){.ns{grid-template-columns:repeat(10,1fr)}}
-.ns label{display:flex;flex-direction:column;align-items:center;gap:.2rem;min-height:56px;justify-content:center;border:1px solid var(--ln);border-radius:8px;cursor:pointer;font-weight:600}
-.ns input{accent-color:var(--p);width:18px;height:18px}.ns label:has(input:checked){background:var(--pl);border-color:var(--p)}
-.sc{display:flex;justify-content:space-between;color:var(--mut);font-size:.85em;margin-top:.4rem}
-textarea{width:100%;min-height:96px;font:inherit;color:var(--ink);background:transparent;border:1px solid var(--ln);border-radius:8px;padding:.6rem}
-.bar{height:8px;background:var(--ln);border-radius:4px;overflow:hidden;margin-bottom:.8rem}.bar i{display:block;height:100%;background:var(--p);transition:width .3s}
-.row{display:flex;justify-content:space-between;gap:.6rem;margin-top:1rem}
-button,.btn{min-height:48px;padding:.5rem 1.4rem;border-radius:8px;border:1px solid var(--p);background:var(--p);color:#fff;font:600 1rem inherit;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;touch-action:manipulation}
-button.g,.btn.g{background:transparent;color:var(--p)}
-button:disabled{opacity:.5}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--p);outline-offset:2px}
-.rb{display:grid;grid-template-columns:minmax(0,11rem) 1fr 2.2rem;gap:.5rem;align-items:center;font-size:.9em;margin:.2rem 0}
-.rb div:nth-child(2){height:12px;background:var(--ln);border-radius:6px;overflow:hidden}.rb i{display:block;height:100%;background:var(--p)}
-.hid{display:none}.ok{color:var(--ok);font-weight:700}
-</style></head><body><div class="w">
-<div class="card head"><h1>Agentic AI in Criminal Investigation in India</h1>
-<p class="m">An empirical survey for the research study <b>“Application of Agentic Artificial Intelligence in Criminal Investigation in India: Development of an Integrated Evidence Intelligence System”</b>, Saveetha School of Law, SIMATS.</p>
-<p class="m">Takes about 3 minutes. Responses are used only for academic research. <span style="color:var(--err)">* Required</span></p></div>
-<div id="app"></div>
-<div id="adm" class="hid"><button class="g" id="rs">View responses (owner)</button></div>
-<div id="res"></div></div>
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --text:#14201c; --muted:#5d6b66; --line:#d6ddd9;
+  --l0:#2e9e6b; --l1:#c9a227; --l2:#e07b26; --l3:#d63f3f; --l4:#8f1fa8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1715; --surface:#18221f; --text:#e8f0ec; --muted:#93a29b; --line:#2b3a35;
+    --l0:#45c58c; --l1:#e2bd3f; --l2:#f0954a; --l3:#ef6464; --l4:#c765dd;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 Georgia,"Times New Roman",serif;padding:16px;max-width:760px;margin:0 auto}
+h1{font-size:1.4rem;margin:4px 0 2px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:.92rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.top{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+button.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--l1);outline-offset:2px}
+.meter{text-align:center}
+.db{font-size:4.6rem;line-height:1;font-weight:bold;font-variant-numeric:tabular-nums;margin:6px 0}
+.db small{font-size:1.2rem;font-weight:normal;color:var(--muted)}
+.lvl{font-size:1.25rem;font-weight:bold}
+.bar{height:16px;border-radius:8px;background:var(--line);overflow:hidden;margin:14px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--l0);transition:width .08s,background .2s}
+.stats{display:flex;justify-content:space-around;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+canvas{width:100%;height:150px;display:block}
+.row{display:grid;grid-template-columns:12px 1fr 84px;gap:10px;align-items:center;margin:8px 0}
+.dot{width:12px;height:12px;border-radius:50%}
+.row input{width:100%;font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text)}
+.ctl{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}
+.ctl input[type=range]{flex:1;min-width:140px}
+.note{color:var(--muted);font-size:.85rem}
+#log{max-height:180px;overflow:auto;margin:0;padding:0;list-style:none;font-size:.9rem}
+#log li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+#msg{color:var(--l3);min-height:1.4em;margin:8px 0 0}
+</style>
+</head>
+<body>
+<h1>Noise pollution monitor</h1>
+<p class="sub">Listens through your microphone and beeps when sound crosses each limit.</p>
+
+<div class="card">
+  <div class="top">
+    <button class="primary" id="toggle">Start monitoring</button>
+    <button id="mute">Alerts: on</button>
+    <button id="reset">Reset stats</button>
+  </div>
+  <p id="msg" role="status"></p>
+</div>
+
+<div class="card meter" id="meter">
+  <div class="db"><span id="db">--</span> <small>dB</small></div>
+  <div class="lvl" id="lvl">Not started</div>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="stats"><span>Min <b id="min">--</b></span><span>Avg <b id="avg">--</b></span><span>Max <b id="max">--</b></span></div>
+</div>
+
+<div class="card">
+  <canvas id="chart" aria-label="Noise level over the last minute"></canvas>
+  <div class="note">Last 60 seconds. Dashed lines are your limits.</div>
+</div>
+
+<div class="card">
+  <b>Limits (dB)</b>
+  <div id="limits"></div>
+  <div class="ctl">
+    <label for="vol">Beep volume</label>
+    <input type="range" id="vol" min="0.1" max="1" step="0.05" value="0.5">
+  </div>
+  <div class="ctl">
+    <label for="cal">Calibration offset</label>
+    <input type="range" id="cal" min="-30" max="30" step="1" value="0">
+    <b id="calv">0</b>
+  </div>
+  <p class="note">Phone and laptop microphones are not calibrated, so readings are estimates. Compare with a real sound meter app or device, then adjust the offset until the numbers match.</p>
+</div>
+
+<div class="card">
+  <b>Alert log</b>
+  <ul id="log"><li class="note">No alerts yet.</li></ul>
+</div>
+
 <script>
 (function(){
-var L=['Strongly agree','Agree','Neutral','Disagree','Strongly disagree'],YN=['Yes','No','Not sure'];
-var SEC=['About you','Awareness and perceptions','Agentic AI in investigations','BNSS 2023 and agentic AI'];
-var Q=[
-{s:0,id:'age',t:'Age group',k:'r',o:['16-18','19-35','36-55','55 above']},
-{s:0,id:'gender',t:'Gender',k:'r',o:['Male','Female','Other']},
-{s:0,id:'edu',t:'Educational qualification',k:'r',o:['Higher secondary','Undergraduate','Postgraduate','Doctorate / other']},
-{s:0,id:'occ',t:'Occupation',k:'r',o:['Police / law enforcement','Legal professional','Student','Employed (other)','Retired']},
-{s:0,id:'area',t:'Area of residence',k:'r',o:['Urban','Semi-urban','Rural']},
-{s:1,id:'aware',t:'How would you rate your overall awareness of agentic AI in criminal investigation?',k:'n',lo:'Not aware',hi:'Very aware'},
-{s:1,id:'urgent',t:'To what extent do you agree that the use of agentic AI in criminal investigation requires urgent attention?',k:'r',o:L},
-{s:1,id:'frame',t:'Do you believe existing legal frameworks adequately address AI in criminal investigation?',k:'r',o:YN},
-{s:1,id:'concern',t:'How concerned are you about the impact of agentic AI on criminal investigation?',k:'r',o:['Low','Medium','High','Very high']},
-{s:1,id:'trust',t:'To what extent do you trust current measures governing AI in investigations?',k:'r',o:L},
-{s:1,id:'policy',t:'How would you rate the effectiveness of current policies on this topic?',k:'n',lo:'Not effective',hi:'Very effective'},
-{s:1,id:'reg',t:'Do you support stronger regulation of AI in criminal investigation?',k:'r',o:['Yes','No','Maybe']},
-{s:2,id:'triang',t:'Agentic AI can improve evidence triangulation.',k:'r',o:L},
-{s:2,id:'speed',t:'Agentic AI can lead to faster case resolution.',k:'r',o:L},
-{s:2,id:'bias',t:'I am concerned about algorithmic bias in AI-generated suspect profiling.',k:'r',o:L},
-{s:2,id:'consent',t:'Consent mechanisms should be required for AI-assisted interrogations.',k:'r',o:YN},
-{s:2,id:'oversight',t:'An independent oversight committee should monitor AI tools used in investigations.',k:'r',o:YN},
-{s:2,id:'sop',t:'I would be willing to integrate such a system into standard operating procedures.',k:'r',o:L},
-{s:3,id:'bnssAware',t:'How aware are you of the Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023, which replaced the Code of Criminal Procedure, 1973?',k:'r',o:['Not aware','Somewhat aware','Well aware']},
-{s:3,id:'s105',t:'AI-based tamper-evident logging can strengthen the audio-video recording of search and seizure required under Section 105 BNSS.',k:'r',o:L},
-{s:3,id:'s176',t:'AI-assisted forensic analysis can help police meet the forensic investigation and crime-scene videography requirement of Section 176(3) BNSS for serious offences.',k:'r',o:L},
-{s:3,id:'s173',t:'Electronic registration of information (e-FIR) under Section 173 BNSS would benefit from AI-assisted screening, with final verification by a police officer.',k:'r',o:L},
-{s:3,id:'s94',t:'The existing power under Section 94 BNSS to summon documents and electronic devices is a sufficient safeguard for AI-driven collection of digital evidence.',k:'r',o:L},
-{s:3,id:'s193',t:'Agentic AI can help police give victims timely progress updates within the 90-day period under Section 193(3)(ii) BNSS.',k:'r',o:L},
-{s:3,id:'s530',t:'Under Section 530 BNSS (proceedings in electronic mode), AI-processed evidence should be accepted only with provenance and validation records.',k:'r',o:L},
-{s:3,id:'bnssAdequate',t:'Do the current BNSS provisions adequately regulate the use of AI in criminal investigation?',k:'r',o:YN},
-{s:3,id:'bnssAmend',t:'Should the BNSS be amended to include express provisions on AI accountability, auditing and consent?',k:'r',o:YN},
-{s:3,id:'bnssChallenge',t:'Which is the biggest legal challenge in using agentic AI under the BNSS framework?',k:'r',o:['Admissibility of AI-generated evidence','Data protection and privacy','Algorithmic bias and fairness','Accountability for AI errors','Lack of officer training']},
-{s:3,id:'cmt',t:'Any additional comments or suggestions (optional)',k:'t',opt:1}];
-var A={},cur=0,app=document.getElementById('app');
-function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
-function card(q,n){var c=el('div','card');c.id='q_'+q.id;var h=el('div','q',(n+1)+'. '+q.t+' ');if(!q.opt){h.appendChild(el('i','','*'))}c.appendChild(h);
-if(q.k==='r'){q.o.forEach(function(o){var l=el('label','o'),i=el('input');i.type='radio';i.name=q.id;i.value=o;i.checked=A[q.id]===o;i.onchange=function(){A[q.id]=o;c.classList.remove('bad')};l.appendChild(i);l.appendChild(el('span','',o));c.appendChild(l)})}
-else if(q.k==='n'){var g=el('div','ns');for(var v=1;v<=10;v++){(function(v){var l=el('label'),i=el('input');i.type='radio';i.name=q.id;i.checked=A[q.id]===v;i.onchange=function(){A[q.id]=v;c.classList.remove('bad')};l.appendChild(i);l.appendChild(el('span','',String(v)));g.appendChild(l)})(v)}c.appendChild(g);var s=el('div','sc');s.appendChild(el('span','','1 = '+q.lo));s.appendChild(el('span','','10 = '+q.hi));c.appendChild(s)}
-else{var t=el('textarea');t.value=A[q.id]||'';t.maxLength=1000;t.setAttribute('aria-label',q.t);t.oninput=function(){A[q.id]=t.value};c.appendChild(t)}
-if(!q.opt)c.appendChild(el('div','er','This is a required question'));return c}
-function show(){app.textContent='';var b=el('div','bar'),f=el('i');f.style.width=((cur+1)/SEC.length*100)+'%';b.appendChild(f);app.appendChild(b);
-var h=el('div','card');h.appendChild(el('h2','','Section '+(cur+1)+' of '+SEC.length+': '+SEC[cur]));app.appendChild(h);
-Q.forEach(function(q,n){if(q.s===cur)app.appendChild(card(q,n))});
-var r=el('div','row'),bk=el('button','g','Back'),nx=el('button','',cur===SEC.length-1?'Submit':'Next');bk.style.visibility=cur?'visible':'hidden';bk.onclick=function(){cur--;show();window.scrollTo(0,0)};nx.onclick=function(){next(nx)};r.appendChild(bk);r.appendChild(nx);app.appendChild(r);window.scrollTo(0,0)}
-function next(btn){var bad=null;Q.forEach(function(q){if(q.s!==cur||q.opt)return;var c=document.getElementById('q_'+q.id);if(A[q.id]===undefined){c.classList.add('bad');bad=bad||c}else c.classList.remove('bad')});
-if(bad){bad.scrollIntoView({behavior:'smooth',block:'center'});return}
-if(cur<SEC.length-1){cur++;show()}else submit(btn)}
-function csv(rows){var ids=Q.map(function(q){return q.id}).concat(['submitted']);function e(v){return '"'+String(v===undefined?'':v).replace(/"/g,'""')+'"'}return ids.join(',')+'\n'+rows.map(function(r){return ids.map(function(k){return e(r[k])}).join(',')}).join('\n')}
-async function save(n,t){try{var dl=await claude.use('downloads');if(dl){await dl.save({filename:n,data:t});return}}catch(e){}var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=n;document.body.appendChild(a);a.click();a.remove()}
-async function submit(btn){btn.disabled=true;btn.textContent='Submitting…';var r=Object.assign({},A,{submitted:new Date().toISOString()}),done=false;
-try{var db=await claude.use('db'),u=await claude.use('user'),id=u?await u.id():null;if(db&&id){await db.collection('responses').doc(id).set(r);done=true}}catch(e){}
-app.textContent='';var c=el('div','card head');
-if(done){c.appendChild(el('h1','ok','Response recorded ✔'));c.appendChild(el('p','m','Thank you for contributing to this research.'))}
-else{c.appendChild(el('h1','','Save your response'));c.appendChild(el('p','m','Your answers could not be sent online from this view. Please download them or email them to the researcher.'));
-var row=el('div','row');row.style.flexWrap='wrap';row.style.justifyContent='flex-start';
-var d=el('button','','Download CSV');d.onclick=async function(){await save('survey-response.csv',csv([r]))};row.appendChild(d);
-var body=Q.map(function(q){return q.t+'\n'+(r[q.id]===undefined?'-':r[q.id])}).join('\n\n');
-var a=el('a','btn g','Email researcher');a.href='mailto:132301114.ssl@saveetha.com?subject='+encodeURIComponent('Survey response: Agentic AI in criminal investigation')+'&body='+encodeURIComponent(body);row.appendChild(a);c.appendChild(row)}
-app.appendChild(c)}
-async function adm(){try{var u=await claude.use('user');if(u&&await u.canEdit()){document.getElementById('adm').classList.remove('hid')}}catch(e){}}
-document.getElementById('rs').onclick=async function(){var o=document.getElementById('res');o.textContent='Loading…';
-try{var db=await claude.use('db'),s=await db.collection('responses').get(),rows=s.docs.map(function(d){return d.data()});o.textContent='';
-var c=el('div','card');c.appendChild(el('h2','','Responses: '+rows.length));
-Q.forEach(function(q){if(q.k==='t')return;c.appendChild(el('div','q',q.t));var cnt={};(q.k==='n'?[1,2,3,4,5,6,7,8,9,10]:q.o).forEach(function(o){cnt[o]=0});rows.forEach(function(r){if(cnt[r[q.id]]!==undefined)cnt[r[q.id]]++});
-Object.keys(cnt).forEach(function(k){var x=el('div','rb');x.appendChild(el('div','',k));var b=el('div'),i=el('i');i.style.width=(rows.length?cnt[k]/rows.length*100:0)+'%';b.appendChild(i);x.appendChild(b);x.appendChild(el('div','',String(cnt[k])));c.appendChild(x)})});
-var d=el('button','','Download all as CSV');d.onclick=async function(){await save('survey-responses.csv',csv(rows))};c.appendChild(d);o.appendChild(c)}
-catch(e){o.textContent='Could not load responses.'}};
-show();adm();
+  // min = dB where the level starts, freq = beep pitch (Hz),
+  // gap = ms between repeat beeps while noise stays at that level
+  var LEVELS = [
+    {name:"Quiet",     min:0,   color:"--l0", freq:0,    gap:0},
+    {name:"Moderate",  min:55,  color:"--l1", freq:600,  gap:4000},
+    {name:"Loud",      min:70,  color:"--l2", freq:800,  gap:2500},
+    {name:"Harmful",   min:85,  color:"--l3", freq:1000, gap:1500},
+    {name:"Dangerous", min:100, color:"--l4", freq:1300, gap:700}
+  ];
+  var MAXDB = 120, HIST = 300;
+
+  var $ = function(id){return document.getElementById(id)};
+  var ctx, analyser, stream, buf, raf, running = false;
+  var alertsOn = true, offset = 0, vol = 0.5;
+  var smooth = 0, level = 0, lastBeep = 0, lastSample = 0;
+  var hist = [], mn = Infinity, mx = -Infinity, sum = 0, cnt = 0;
+
+  // Limits UI
+  var lim = $("limits");
+  LEVELS.forEach(function(l, i){
+    if(i === 0) return;
+    var r = document.createElement("div"); r.className = "row";
+    r.innerHTML = '<span class="dot" style="background:var(' + l.color + ')"></span>' +
+      '<label for="lim' + i + '">' + l.name + ' starts at</label>' +
+      '<input type="number" id="lim' + i + '" min="20" max="120" value="' + l.min + '">';
+    lim.appendChild(r);
+    r.querySelector("input").addEventListener("input", function(e){
+      var v = parseFloat(e.target.value);
+      if(!isNaN(v)) l.min = v;
+    });
+  });
+
+  // Beep: number of beeps = level number, pitch rises with level
+  function beep(i){
+    if(!alertsOn || !ctx || i < 1) return;
+    var t = ctx.currentTime;
+    for(var k = 0; k < i; k++){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = i >= 3 ? "square" : "sine";
+      o.frequency.value = LEVELS[i].freq;
+      var s = t + k * 0.22;
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.exponentialRampToValueAtTime(vol, s + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + 0.16);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(s); o.stop(s + 0.18);
+    }
+  }
+
+  function levelFor(db){
+    var idx = 0;
+    for(var i = 1; i < LEVELS.length; i++) if(db >= LEVELS[i].min) idx = i;
+    return idx;
+  }
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+
+  function logEvent(i, db){
+    var ul = $("log");
+    if(ul.firstElementChild && ul.firstElementChild.classList.contains("note")) ul.innerHTML = "";
+    var li = document.createElement("li");
+    li.innerHTML = '<span><b style="color:var(' + LEVELS[i].color + ')">' + LEVELS[i].name +
+      '</b> reached</span><span>' + db.toFixed(0) + ' dB &middot; ' + new Date().toLocaleTimeString() + '</span>';
+    ul.insertBefore(li, ul.firstChild);
+    while(ul.children.length > 50) ul.removeChild(ul.lastChild);
+  }
+
+  function tick(now){
+    if(!running) return;
+    analyser.getFloatTimeDomainData(buf);
+    var s = 0;
+    for(var i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+    var rms = Math.sqrt(s / buf.length) || 1e-8;
+    var db = 20 * Math.log10(rms) + 95 + offset; // rough dB SPL estimate
+    db = Math.max(0, Math.min(MAXDB, db));
+    smooth = db > smooth ? smooth * 0.4 + db * 0.6 : smooth * 0.92 + db * 0.08;
+
+    var newLevel = levelFor(smooth);
+    if(newLevel > level){ beep(newLevel); lastBeep = now; logEvent(newLevel, smooth); }
+    else if(newLevel > 0 && now - lastBeep > LEVELS[newLevel].gap){ beep(newLevel); lastBeep = now; }
+    level = newLevel;
+
+    var L = LEVELS[level], col = css(L.color);
+    $("db").textContent = smooth.toFixed(0);
+    $("lvl").textContent = L.name; $("lvl").style.color = col;
+    $("fill").style.width = (smooth / MAXDB * 100) + "%"; $("fill").style.background = col;
+
+    if(now - lastSample > 200){
+      lastSample = now;
+      hist.push(smooth); if(hist.length > HIST) hist.shift();
+      mn = Math.min(mn, smooth); mx = Math.max(mx, smooth); sum += smooth; cnt++;
+      $("min").textContent = mn.toFixed(0); $("max").textContent = mx.toFixed(0);
+      $("avg").textContent = (sum / cnt).toFixed(0);
+      draw();
+    }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function draw(){
+    var c = $("chart"), dpr = window.devicePixelRatio || 1;
+    var w = c.clientWidth, h = c.clientHeight;
+    if(c.width !== w * dpr){ c.width = w * dpr; c.height = h * dpr; }
+    var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    var y = function(v){return h - (v / MAXDB) * h};
+    g.setLineDash([4, 4]); g.lineWidth = 1; g.font = "11px sans-serif";
+    for(var i = 1; i < LEVELS.length; i++){
+      g.strokeStyle = css(LEVELS[i].color); g.fillStyle = g.strokeStyle;
+      g.beginPath(); g.moveTo(0, y(LEVELS[i].min)); g.lineTo(w, y(LEVELS[i].min)); g.stroke();
+      g.fillText(LEVELS[i].min, 2, y(LEVELS[i].min) - 3);
+    }
+    g.setLineDash([]); g.lineWidth = 2; g.strokeStyle = css(LEVELS[level].color);
+    g.beginPath();
+    hist.forEach(function(v, i){
+      var x = w - (hist.length - 1 - i) * (w / HIST);
+      i ? g.lineTo(x, y(v)) : g.moveTo(x, y(v));
+    });
+    g.stroke();
+  }
+
+  function start(){
+    $("msg").textContent = "";
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      $("msg").textContent = "Microphone access isn't available here. Open the page over HTTPS or localhost.";
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
+    .then(function(s){
+      stream = s;
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if(ctx.resume) ctx.resume();
+      var src = ctx.createMediaStreamSource(s);
+      analyser = ctx.createAnalyser(); analyser.fftSize = 2048;
+      buf = new Float32Array(analyser.fftSize);
+      src.connect(analyser);
+      running = true; level = 0; smooth = 0;
+      $("toggle").textContent = "Stop monitoring";
+      raf = requestAnimationFrame(tick);
+    }).catch(function(){
+      $("msg").textContent = "Microphone blocked. Allow microphone access in your browser's site settings, then press Start again.";
+    });
+  }
+  function stop(){
+    running = false; cancelAnimationFrame(raf);
+    if(stream) stream.getTracks().forEach(function(t){t.stop()});
+    if(ctx) ctx.close();
+    $("toggle").textContent = "Start monitoring";
+    $("lvl").textContent = "Stopped"; $("lvl").style.color = "";
+  }
+
+  $("toggle").onclick = function(){ running ? stop() : start(); };
+  $("mute").onclick = function(){
+    alertsOn = !alertsOn; this.textContent = "Alerts: " + (alertsOn ? "on" : "off");
+  };
+  $("reset").onclick = function(){
+    mn = Infinity; mx = -Infinity; sum = 0; cnt = 0; hist = [];
+    $("min").textContent = $("avg").textContent = $("max").textContent = "--";
+    $("log").innerHTML = '<li class="note">No alerts yet.</li>'; draw();
+  };
+  $("vol").oninput = function(){ vol = parseFloat(this.value); };
+  $("cal").oninput = function(){ offset = parseFloat(this.value); $("calv").textContent = (offset > 0 ? "+" : "") + offset; };
+  window.addEventListener("resize", draw);
+  draw();
 })();
-</script></body></html>
+</script>
+</body>
+</html>
