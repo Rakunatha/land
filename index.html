@@ -1,258 +1,390 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Noise Pollution Monitor</title>
+<title>Atesta – GST export refund preparation (demo)</title>
 <style>
+/* ===== THEME: edit colours here ===== */
 :root{
-  --bg:#f3f5f4; --surface:#ffffff; --text:#14201c; --muted:#5d6b66; --line:#d6ddd9;
-  --l0:#2e9e6b; --l1:#c9a227; --l2:#e07b26; --l3:#d63f3f; --l4:#8f1fa8;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0f1715; --surface:#18221f; --text:#e8f0ec; --muted:#93a29b; --line:#2b3a35;
-    --l0:#45c58c; --l1:#e2bd3f; --l2:#f0954a; --l3:#ef6464; --l4:#c765dd;
-  }
+  --blue:#1d4ed8; --blue-d:#173ea8; --blue-l:#e8effd; --ink:#16202e; --mute:#5b6778;
+  --line:#dde3ec; --bg:#f5f7fa; --card:#fff;
+  --ok:#0f7a4d; --ok-bg:#e3f5ec; --warn:#9a5b00; --warn-bg:#fff1d6;
+  --bad:#b42318; --bad-bg:#fde8e6; --blk:#4b3f8f; --blk-bg:#ece9fa;
 }
 *{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--text);font:16px/1.5 Georgia,"Times New Roman",serif;padding:16px;max-width:760px;margin:0 auto}
-h1{font-size:1.4rem;margin:4px 0 2px}
-.sub{color:var(--muted);margin:0 0 16px;font-size:.92rem}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
-.top{display:flex;gap:10px;flex-wrap:wrap}
-button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
-button.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--l1);outline-offset:2px}
-.meter{text-align:center}
-.db{font-size:4.6rem;line-height:1;font-weight:bold;font-variant-numeric:tabular-nums;margin:6px 0}
-.db small{font-size:1.2rem;font-weight:normal;color:var(--muted)}
-.lvl{font-size:1.25rem;font-weight:bold}
-.bar{height:16px;border-radius:8px;background:var(--line);overflow:hidden;margin:14px 0 6px}
-.bar i{display:block;height:100%;width:0;background:var(--l0);transition:width .08s,background .2s}
-.stats{display:flex;justify-content:space-around;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
-canvas{width:100%;height:150px;display:block}
-.row{display:grid;grid-template-columns:12px 1fr 84px;gap:10px;align-items:center;margin:8px 0}
-.dot{width:12px;height:12px;border-radius:50%}
-.row input{width:100%;font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text)}
-.ctl{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}
-.ctl input[type=range]{flex:1;min-width:140px}
-.note{color:var(--muted);font-size:.85rem}
-#log{max-height:180px;overflow:auto;margin:0;padding:0;list-style:none;font-size:.9rem}
-#log li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
-#msg{color:var(--l3);min-height:1.4em;margin:8px 0 0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;padding-bottom:64px}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+.brand{font-weight:700;font-size:20px;color:var(--blue);letter-spacing:.2px}
+.brand small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+/* Stepper */
+.stepper{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0;flex:1}
+.stepper button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;color:var(--mute);cursor:pointer}
+.stepper button.done{color:var(--blue);border-color:#b9cbf5}
+.stepper button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.stepper button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1050px;margin:22px auto;padding:0 16px}
+.screen{display:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}
+.screen.on{display:block}
+h1{margin:0 0 4px;font-size:22px}
+.sub{margin:0 0 18px;color:var(--mute)}
+h3{margin:18px 0 8px;font-size:16px}
+.nav{display:flex;justify-content:space-between;margin-top:18px}
+.btn{border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:7px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--blue-d)}
+.btn.ghost{background:#fff;color:var(--blue)}
+.btn.ghost:hover{background:var(--blue-l)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #8fb0ff;outline-offset:2px}
+/* Upload */
+.drops{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.drop{border:2px dashed #b9c6dc;border-radius:10px;padding:22px 14px;text-align:center;background:#fbfcfe;cursor:pointer}
+.drop.over{border-color:var(--blue);background:var(--blue-l)}
+.drop.has{border-style:solid;border-color:var(--ok);background:var(--ok-bg)}
+.drop b{display:block;margin-bottom:4px}
+.drop span{font-size:13px;color:var(--mute)}
+.drop input{display:none}
+/* Chips, summary, tables */
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.c-m{background:var(--ok-bg);color:var(--ok)} .c-mm{background:var(--warn-bg);color:var(--warn)}
+.c-x{background:var(--bad-bg);color:var(--bad)} .c-b{background:var(--blk-bg);color:var(--blk)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.sum div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fbfcfe}
+.sum strong{display:block;font-size:22px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px;font:inherit;font-size:13px;cursor:pointer}
+.filters button.on{background:var(--blue-l);border-color:var(--blue);color:var(--blue);font-weight:600}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+th{background:#f0f3f8;font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+/* Exceptions */
+.ex{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center}
+.ex p{margin:2px 0;font-size:14px}
+.ex .fix{color:var(--mute)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+@media(max-width:700px){.ex{grid-template-columns:1fr}}
+/* Computation */
+.formula{background:var(--blue-l);border:1px solid #b9cbf5;border-radius:8px;padding:14px 16px;font-size:17px;font-weight:600;color:var(--blue-d)}
+.result{margin:14px 0;border-radius:8px;border:1px solid var(--blue);padding:14px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+.result strong{font-size:28px;color:var(--blue)}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:9px 12px;font-size:14px;margin:10px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:#fbfcfe}
+.bar{height:10px;border-radius:5px;background:#dfe6f3;margin:4px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+.tag{font-size:12px;color:var(--mute)}
+/* Checklist */
+.check{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:8px}
+.check.rev{border-color:var(--ok);background:var(--ok-bg)}
+.check p{margin:0;font-size:13px;color:var(--mute)}
+.mini{border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.rev .mini{background:var(--ok);border-color:var(--ok);color:#fff}
+.toast{min-height:22px;color:var(--ok);font-size:14px;margin-top:8px}
+footer{position:fixed;left:0;right:0;bottom:0;background:#0f2a5c;color:#e6edfb;text-align:center;padding:10px 14px;font-size:13px}
 </style>
 </head>
 <body>
-<h1>Noise pollution monitor</h1>
-<p class="sub">Listens through your microphone and beeps when sound crosses each limit.</p>
+<header>
+  <div class="brand">Atesta<small>GST export refund preparation</small></div>
+  <ol class="stepper" id="stepper"></ol>
+</header>
 
-<div class="card">
-  <div class="top">
-    <button class="primary" id="toggle">Start monitoring</button>
-    <button id="mute">Alerts: on</button>
-    <button id="reset">Reset stats</button>
+<main>
+  <!-- ===== 1. UPLOAD ===== -->
+  <section class="screen" id="s1">
+    <h1>1. Upload</h1>
+    <p class="sub">Add the three source files for the refund period. This demo does not send files anywhere.</p>
+    <div class="drops" id="drops"></div>
+    <p style="margin-top:16px"><button class="btn" id="loadSample">Load sample data</button>
+      <span class="tag">&nbsp;Fills all three inputs with dummy data and moves to the next step.</span></p>
+  </section>
+
+  <!-- ===== 2. RECONCILE ===== -->
+  <section class="screen" id="s2">
+    <h1>2. Reconcile</h1>
+    <p class="sub">Atesta compares each purchase invoice with GSTR-2B and flags anything that does not line up.</p>
+    <div class="sum" id="sum"></div>
+    <div class="filters" id="filters"></div>
+    <div class="wrap"><table>
+      <thead><tr><th>Invoice no.</th><th>Supplier GSTIN</th><th class="n">Invoice amount</th><th class="n">ITC</th><th>Status</th></tr></thead>
+      <tbody id="tbody"></tbody></table></div>
+  </section>
+
+  <!-- ===== 3. EXCEPTIONS ===== -->
+  <section class="screen" id="s3">
+    <h1>3. Exceptions</h1>
+    <p class="sub">Review each flagged invoice, then accept it, exclude it or query the supplier. Your choices flow into the computation.</p>
+    <div id="exlist"></div>
+  </section>
+
+  <!-- ===== 4. COMPUTATION ===== -->
+  <section class="screen" id="s4">
+    <h1>4. Computation</h1>
+    <p class="sub">See how Net ITC feeds the Rule 89(4) formula. Figures update as you change decisions in step 3.</p>
+    <div class="formula">Refund = Net ITC × Export Turnover ÷ Adjusted Total Turnover</div>
+    <div id="comp"></div>
+  </section>
+
+  <!-- ===== 5. CLAIM PACK ===== -->
+  <section class="screen" id="s5">
+    <h1>5. Claim Pack</h1>
+    <p class="sub">Check each document, mark it reviewed, then download the sample pack for filing by the CA.</p>
+    <div class="two">
+      <div id="checks"></div>
+      <div id="timecard2"></div>
+    </div>
+    <p><button class="btn" id="dl">Download pack</button></p>
+    <div class="toast" id="toast"></div>
+    <div id="dlfallback"></div>
+  </section>
+
+  <div class="nav">
+    <button class="btn ghost" id="back">Back</button>
+    <button class="btn" id="next">Next</button>
   </div>
-  <p id="msg" role="status"></p>
-</div>
+</main>
 
-<div class="card meter" id="meter">
-  <div class="db"><span id="db">--</span> <small>dB</small></div>
-  <div class="lvl" id="lvl">Not started</div>
-  <div class="bar"><i id="fill"></i></div>
-  <div class="stats"><span>Min <b id="min">--</b></span><span>Avg <b id="avg">--</b></span><span>Max <b id="max">--</b></span></div>
-</div>
-
-<div class="card">
-  <canvas id="chart" aria-label="Noise level over the last minute"></canvas>
-  <div class="note">Last 60 seconds. Dashed lines are your limits.</div>
-</div>
-
-<div class="card">
-  <b>Limits (dB)</b>
-  <div id="limits"></div>
-  <div class="ctl">
-    <label for="vol">Beep volume</label>
-    <input type="range" id="vol" min="0.1" max="1" step="0.05" value="0.5">
-  </div>
-  <div class="ctl">
-    <label for="cal">Calibration offset</label>
-    <input type="range" id="cal" min="-30" max="30" step="1" value="0">
-    <b id="calv">0</b>
-  </div>
-  <p class="note">Phone and laptop microphones are not calibrated, so readings are estimates. Compare with a real sound meter app or device, then adjust the offset until the numbers match.</p>
-</div>
-
-<div class="card">
-  <b>Alert log</b>
-  <ul id="log"><li class="note">No alerts yet.</li></ul>
-</div>
+<footer>Atesta prepares. You review and file. Estimates are not assured refunds.</footer>
 
 <script>
-(function(){
-  // min = dB where the level starts, freq = beep pitch (Hz),
-  // gap = ms between repeat beeps while noise stays at that level
-  var LEVELS = [
-    {name:"Quiet",     min:0,   color:"--l0", freq:0,    gap:0},
-    {name:"Moderate",  min:55,  color:"--l1", freq:600,  gap:4000},
-    {name:"Loud",      min:70,  color:"--l2", freq:800,  gap:2500},
-    {name:"Harmful",   min:85,  color:"--l3", freq:1000, gap:1500},
-    {name:"Dangerous", min:100, color:"--l4", freq:1300, gap:700}
-  ];
-  var MAXDB = 120, HIST = 300;
+/* =========================================================
+   SAMPLE DATA – edit freely (all values are dummy)
+   ========================================================= */
+const EXPORT_TURNOVER = 62500000;   // ₹6.25 crore (from shipping bills)
+const ADJUSTED_TURNOVER = 70000000; // ₹7.00 crore
+const STEPS = ["Upload","Reconcile","Exceptions","Computation","Claim Pack"];
 
-  var $ = function(id){return document.getElementById(id)};
-  var ctx, analyser, stream, buf, raf, running = false;
-  var alertsOn = true, offset = 0, vol = 0.5;
-  var smooth = 0, level = 0, lastBeep = 0, lastSample = 0;
-  var hist = [], mn = Infinity, mx = -Infinity, sum = 0, cnt = 0;
+const GSTINS = ["27AAACR5055K1Z7","24AABCT3518Q1ZV","33AAHCM7654L1ZP","29AAECS2341N1Z3",
+                "07AAGFD8821B1Z9","19AABCP4410R1ZK","27AAFCB9082M1Z2","36AAKCV1173D1ZQ"];
 
-  // Limits UI
-  var lim = $("limits");
-  LEVELS.forEach(function(l, i){
-    if(i === 0) return;
-    var r = document.createElement("div"); r.className = "row";
-    r.innerHTML = '<span class="dot" style="background:var(' + l.color + ')"></span>' +
-      '<label for="lim' + i + '">' + l.name + ' starts at</label>' +
-      '<input type="number" id="lim' + i + '" min="20" max="120" value="' + l.min + '">';
-    lim.appendChild(r);
-    r.querySelector("input").addEventListener("input", function(e){
-      var v = parseFloat(e.target.value);
-      if(!isNaN(v)) l.min = v;
-    });
+// Status keys: M = Matched, MM = Mismatch, MISS = Missing in 2B, BLK = Blocked credit
+const STATUS = {
+  M:   {label:"Matched",       cls:"c-m"},
+  MM:  {label:"Mismatch",      cls:"c-mm"},
+  MISS:{label:"Missing in 2B", cls:"c-x"},
+  BLK: {label:"Blocked credit",cls:"c-b"}
+};
+
+// ITC per invoice in rupees (25 rows; they add up to ₹58,80,000 = ₹58.80 lakh)
+const ITC = [412000,318500,276000,195000,238000,164500,287500,352000,129000,301000,224000,187500,263000,
+             341000,176500,248000,305500,119000,214000,271500,158000,232500,195500,168000,102500];
+
+// Row index -> [status, reason, suggested fix]. Rows not listed here are Matched.
+const FLAGS = {
+  3: ["MM","Taxable value differs: books ₹1,08,333 vs GSTR-2B ₹1,05,000.","Check the supplier's invoice copy. If books are right, ask the supplier to amend."],
+  6: ["MM","Invoice number format differs: books 'INV/24-25/1118' vs 2B 'INV-1118'.","Same invoice, formatting only. Accept after viewing both copies."],
+  8: ["MM","Supplier GSTIN in books differs from GSTIN in 2B by one character.","Confirm the GSTIN on the invoice and correct the register."],
+  11:["MISS","Not in GSTR-2B. Supplier may not have filed GSTR-1 for the period.","Query the supplier. Exclude for now if it is not reflected before filing."],
+  15:["MISS","Not in GSTR-2B for this period; may appear in a later month.","Check next month's 2B. Exclude from this claim if it is not there."],
+  20:["MISS","Not in GSTR-2B. Invoice date falls near the period end.","Query the supplier for filing status."],
+  13:["BLK","Description suggests a category that may be blocked under Section 17(5).","CA to confirm eligibility. Exclude if the credit is not available."],
+  22:["BLK","Description suggests a category that may be blocked under Section 17(5).","CA to confirm eligibility. Exclude if the credit is not available."]
+};
+
+// Build the invoice list from the arrays above
+const INVOICES = ITC.map((itc,i)=>{
+  const f = FLAGS[i];
+  return { id:i, no:"INV/24-25/"+(1040+i*13), gstin:GSTINS[i%GSTINS.length],
+           amount:Math.round(itc/0.18*1.18), itc,
+           status:f?f[0]:"M", reason:f?f[1]:"", fix:f?f[2]:"" };
+});
+const TOTAL_ITC = INVOICES.reduce((s,x)=>s+x.itc,0); // = 58,80,000
+
+/* =========================================================
+   STATE (plain variables, no localStorage)
+   ========================================================= */
+let step = 0, loaded = false, filter = "ALL";
+const files = {pr:null, g2b:null, sb:null};
+const decisions = {};   // invoice id -> "pending" | "accept" | "exclude" | "query"
+const reviewed = {};    // checklist id -> true/false
+INVOICES.filter(x=>x.status!=="M").forEach(x=>decisions[x.id]="pending");
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+const $ = id => document.getElementById(id);
+// Indian-system money: lakh / crore for big numbers, grouped rupees for the rest
+function inr(n){
+  const a = Math.abs(n), s = n<0?"-":"";
+  if(a>=1e7) return s+"₹"+(a/1e7).toFixed(2)+" crore";
+  if(a>=1e5) return s+"₹"+(a/1e5).toFixed(2)+" lakh";
+  return s+"₹"+a.toLocaleString("en-IN");
+}
+const inrFull = n => "₹"+n.toLocaleString("en-IN");
+const chip = k => `<span class="chip ${STATUS[k].cls}">${STATUS[k].label}</span>`;
+// Counts toward Net ITC? Matched, accepted and still-pending items count; excluded/queried items do not.
+const counts = x => x.status==="M" || ["accept","pending"].includes(decisions[x.id]);
+function compute(){
+  const excluded = INVOICES.filter(x=>!counts(x));
+  const exclSum = excluded.reduce((s,x)=>s+x.itc,0);
+  const net = TOTAL_ITC - exclSum;
+  return {excluded, exclSum, net, refund: net*EXPORT_TURNOVER/ADJUSTED_TURNOVER,
+          pending: INVOICES.filter(x=>decisions[x.id]==="pending").length};
+}
+
+/* =========================================================
+   SCREEN 1 – UPLOAD (UI only)
+   ========================================================= */
+const DROPS = [["pr","Purchase Register","Excel or CSV"],["g2b","GSTR-2B","JSON or Excel"],["sb","Shipping Bills","PDF, CSV or ICEGATE extract"]];
+function renderDrops(){
+  $("drops").innerHTML = DROPS.map(([k,t,h])=>`
+    <label class="drop ${files[k]?"has":""}" data-k="${k}">
+      <b>${t}</b><span>${files[k]?"✓ "+files[k]:"Drag a file here or click to browse<br>"+h}</span>
+      <input type="file" data-k="${k}">
+    </label>`).join("");
+  document.querySelectorAll(".drop").forEach(d=>{
+    const k = d.dataset.k;
+    d.addEventListener("dragover",e=>{e.preventDefault();d.classList.add("over")});
+    d.addEventListener("dragleave",()=>d.classList.remove("over"));
+    d.addEventListener("drop",e=>{e.preventDefault();setFile(k,e.dataTransfer.files[0])});
+    d.querySelector("input").addEventListener("change",e=>setFile(k,e.target.files[0]));
   });
+}
+function setFile(k,f){ if(!f) return; files[k]=f.name; loaded = Object.values(files).every(Boolean); renderDrops(); update(); }
+$("loadSample").onclick = ()=>{
+  files.pr="purchase_register_sample.xlsx (25 invoices)";
+  files.g2b="GSTR-2B_sample.json";
+  files.sb="shipping_bills_sample.csv (148 bills)";
+  loaded = true; renderDrops(); go(1);
+};
 
-  // Beep: number of beeps = level number, pitch rises with level
-  function beep(i){
-    if(!alertsOn || !ctx || i < 1) return;
-    var t = ctx.currentTime;
-    for(var k = 0; k < i; k++){
-      var o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = i >= 3 ? "square" : "sine";
-      o.frequency.value = LEVELS[i].freq;
-      var s = t + k * 0.22;
-      g.gain.setValueAtTime(0.0001, s);
-      g.gain.exponentialRampToValueAtTime(vol, s + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, s + 0.16);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(s); o.stop(s + 0.18);
-    }
-  }
+/* =========================================================
+   SCREEN 2 – RECONCILE
+   ========================================================= */
+function renderReconcile(){
+  const c = k => INVOICES.filter(x=>x.status===k).length;
+  $("sum").innerHTML = `<div><strong>${INVOICES.length}</strong>Invoices</div>`+
+    Object.keys(STATUS).map(k=>`<div><strong>${c(k)}</strong>${STATUS[k].label}</div>`).join("")+
+    `<div><strong>${inr(TOTAL_ITC)}</strong>ITC in register</div>`;
+  const opts = [["ALL","All"],...Object.keys(STATUS).map(k=>[k,STATUS[k].label])];
+  $("filters").innerHTML = opts.map(([k,l])=>`<button data-f="${k}" class="${filter===k?"on":""}">${l}</button>`).join("");
+  $("filters").querySelectorAll("button").forEach(b=>b.onclick=()=>{filter=b.dataset.f;renderReconcile()});
+  $("tbody").innerHTML = INVOICES.filter(x=>filter==="ALL"||x.status===filter).map(x=>
+    `<tr><td>${x.no}</td><td>${x.gstin}</td><td class="n">${inrFull(x.amount)}</td><td class="n">${inrFull(x.itc)}</td><td>${chip(x.status)}</td></tr>`).join("");
+}
 
-  function levelFor(db){
-    var idx = 0;
-    for(var i = 1; i < LEVELS.length; i++) if(db >= LEVELS[i].min) idx = i;
-    return idx;
-  }
-  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+/* =========================================================
+   SCREEN 3 – EXCEPTIONS
+   ========================================================= */
+const CHOICES = [["accept","Accept"],["exclude","Exclude"],["query","Query supplier"]];
+function renderExceptions(){
+  const list = INVOICES.filter(x=>x.status!=="M");
+  $("exlist").innerHTML = `<p class="tag">${list.length} invoices need a decision. Undecided items are still counted in the baseline and flagged in the computation.</p>`+
+    list.map(x=>`<div class="ex"><div>
+      <p><b>${x.no}</b> &nbsp;${chip(x.status)} &nbsp;<span class="tag">${x.gstin} · ITC ${inrFull(x.itc)}</span></p>
+      <p>${x.reason}</p><p class="fix">Suggested: ${x.fix}</p></div>
+      <div class="seg">${CHOICES.map(([k,l])=>`<button data-id="${x.id}" data-d="${k}" class="${decisions[x.id]===k?"on":""}">${l}</button>`).join("")}</div></div>`).join("");
+  $("exlist").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const id=+b.dataset.id; decisions[id] = decisions[id]===b.dataset.d?"pending":b.dataset.d; renderExceptions();
+  });
+}
 
-  function logEvent(i, db){
-    var ul = $("log");
-    if(ul.firstElementChild && ul.firstElementChild.classList.contains("note")) ul.innerHTML = "";
-    var li = document.createElement("li");
-    li.innerHTML = '<span><b style="color:var(' + LEVELS[i].color + ')">' + LEVELS[i].name +
-      '</b> reached</span><span>' + db.toFixed(0) + ' dB &middot; ' + new Date().toLocaleTimeString() + '</span>';
-    ul.insertBefore(li, ul.firstChild);
-    while(ul.children.length > 50) ul.removeChild(ul.lastChild);
-  }
+/* =========================================================
+   SCREEN 4 – COMPUTATION (recalculates from decisions)
+   ========================================================= */
+const LABEL = {accept:"Accepted",exclude:"Excluded",query:"Held: supplier query",pending:"Pending"};
+function timeCard(){ // ILLUSTRATIVE figures – edit the two numbers below
+  const manual=6, withAtesta=1.5;
+  return `<div class="card"><b>Estimated time saved</b> <span class="chip c-mm">illustrative</span>
+    <p class="tag" style="margin:6px 0">Per claim, for a sample of this size. Actual time varies by firm and data quality.</p>
+    <div>Manual preparation: ~${manual} hrs</div><div class="bar"><i style="width:100%"></i></div>
+    <div>With Atesta (review time): ~${withAtesta} hrs</div><div class="bar"><i style="width:${withAtesta/manual*100}%"></i></div>
+    <b>≈ ${manual-withAtesta} hrs saved</b></div>`;
+}
+function renderComputation(){
+  const r = compute();
+  $("comp").innerHTML = `
+    ${r.pending?`<div class="note">${r.pending} flagged invoice${r.pending>1?"s are":" is"} still undecided and counted in Net ITC. Resolve them in step 3 for a reviewed figure.</div>`:""}
+    <div class="result"><div>Estimated maximum claim<br><span class="tag">Subject to CA review. Not an assured refund.</span></div><strong>${inr(r.refund)}</strong></div>
+    <div class="two">
+      <div class="card"><b>Working</b>
+        <table style="min-width:0;margin-top:6px"><tbody>
+          <tr><td>ITC in register</td><td class="n">${inr(TOTAL_ITC)}</td></tr>
+          <tr><td>Less: excluded or held</td><td class="n">− ${inr(r.exclSum)}</td></tr>
+          <tr><td><b>Net ITC</b></td><td class="n"><b>${inr(r.net)}</b></td></tr>
+          <tr><td>Export Turnover</td><td class="n">${inr(EXPORT_TURNOVER)}</td></tr>
+          <tr><td>Adjusted Total Turnover</td><td class="n">${inr(ADJUSTED_TURNOVER)}</td></tr>
+        </tbody></table>
+        <p style="margin:10px 0 0">${inr(r.net)} × ${inr(EXPORT_TURNOVER)} ÷ ${inr(ADJUSTED_TURNOVER)} = <b>${inr(r.refund)}</b></p>
+        <p class="tag">Sample figures. The CA confirms the rule, period and turnover values.</p></div>
+      <div class="card"><b>Excluded from Net ITC</b>
+        ${r.excluded.length? `<table style="min-width:0;margin-top:6px"><tbody>`+r.excluded.map(x=>
+          `<tr><td>${x.no}<br><span class="tag">${LABEL[decisions[x.id]]} · ${STATUS[x.status].label}</span></td><td class="n">${inrFull(x.itc)}</td></tr>`).join("")+`</tbody></table>`
+          : `<p class="tag">Nothing excluded yet. Use Exclude or Query supplier in step 3 to see the figure change.</p>`}
+      </div>
+    </div>
+    <div style="margin-top:16px">${timeCard()}</div>`;
+}
 
-  function tick(now){
-    if(!running) return;
-    analyser.getFloatTimeDomainData(buf);
-    var s = 0;
-    for(var i = 0; i < buf.length; i++) s += buf[i] * buf[i];
-    var rms = Math.sqrt(s / buf.length) || 1e-8;
-    var db = 20 * Math.log10(rms) + 95 + offset; // rough dB SPL estimate
-    db = Math.max(0, Math.min(MAXDB, db));
-    smooth = db > smooth ? smooth * 0.4 + db * 0.6 : smooth * 0.92 + db * 0.08;
-
-    var newLevel = levelFor(smooth);
-    if(newLevel > level){ beep(newLevel); lastBeep = now; logEvent(newLevel, smooth); }
-    else if(newLevel > 0 && now - lastBeep > LEVELS[newLevel].gap){ beep(newLevel); lastBeep = now; }
-    level = newLevel;
-
-    var L = LEVELS[level], col = css(L.color);
-    $("db").textContent = smooth.toFixed(0);
-    $("lvl").textContent = L.name; $("lvl").style.color = col;
-    $("fill").style.width = (smooth / MAXDB * 100) + "%"; $("fill").style.background = col;
-
-    if(now - lastSample > 200){
-      lastSample = now;
-      hist.push(smooth); if(hist.length > HIST) hist.shift();
-      mn = Math.min(mn, smooth); mx = Math.max(mx, smooth); sum += smooth; cnt++;
-      $("min").textContent = mn.toFixed(0); $("max").textContent = mx.toFixed(0);
-      $("avg").textContent = (sum / cnt).toFixed(0);
-      draw();
-    }
-    raf = requestAnimationFrame(tick);
-  }
-
-  function draw(){
-    var c = $("chart"), dpr = window.devicePixelRatio || 1;
-    var w = c.clientWidth, h = c.clientHeight;
-    if(c.width !== w * dpr){ c.width = w * dpr; c.height = h * dpr; }
-    var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-    var y = function(v){return h - (v / MAXDB) * h};
-    g.setLineDash([4, 4]); g.lineWidth = 1; g.font = "11px sans-serif";
-    for(var i = 1; i < LEVELS.length; i++){
-      g.strokeStyle = css(LEVELS[i].color); g.fillStyle = g.strokeStyle;
-      g.beginPath(); g.moveTo(0, y(LEVELS[i].min)); g.lineTo(w, y(LEVELS[i].min)); g.stroke();
-      g.fillText(LEVELS[i].min, 2, y(LEVELS[i].min) - 3);
-    }
-    g.setLineDash([]); g.lineWidth = 2; g.strokeStyle = css(LEVELS[level].color);
-    g.beginPath();
-    hist.forEach(function(v, i){
-      var x = w - (hist.length - 1 - i) * (w / HIST);
-      i ? g.lineTo(x, y(v)) : g.moveTo(x, y(v));
-    });
-    g.stroke();
-  }
-
-  function start(){
-    $("msg").textContent = "";
-    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-      $("msg").textContent = "Microphone access isn't available here. Open the page over HTTPS or localhost.";
-      return;
-    }
-    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
-    .then(function(s){
-      stream = s;
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      if(ctx.resume) ctx.resume();
-      var src = ctx.createMediaStreamSource(s);
-      analyser = ctx.createAnalyser(); analyser.fftSize = 2048;
-      buf = new Float32Array(analyser.fftSize);
-      src.connect(analyser);
-      running = true; level = 0; smooth = 0;
-      $("toggle").textContent = "Stop monitoring";
-      raf = requestAnimationFrame(tick);
-    }).catch(function(){
-      $("msg").textContent = "Microphone blocked. Allow microphone access in your browser's site settings, then press Start again.";
-    });
-  }
-  function stop(){
-    running = false; cancelAnimationFrame(raf);
-    if(stream) stream.getTracks().forEach(function(t){t.stop()});
-    if(ctx) ctx.close();
-    $("toggle").textContent = "Start monitoring";
-    $("lvl").textContent = "Stopped"; $("lvl").style.color = "";
-  }
-
-  $("toggle").onclick = function(){ running ? stop() : start(); };
-  $("mute").onclick = function(){
-    alertsOn = !alertsOn; this.textContent = "Alerts: " + (alertsOn ? "on" : "off");
+/* =========================================================
+   SCREEN 5 – CLAIM PACK
+   ========================================================= */
+const DOCS = [["annexb","Annexure B","Supporting details of ITC claimed, prepared from the reconciliation."],
+  ["stmt3","Statement 3","Refund statement for exports under LUT, built from shipping bills and invoices."],
+  ["decl","Exporter Declaration","Declaration for the exporter to confirm and sign."],
+  ["comp","Refund Computation","Working for the Rule 89(4) formula with your decisions."],
+  ["evid","Evidence Index","Index linking each figure to its source document."]];
+function renderPack(){
+  $("checks").innerHTML = DOCS.map(([k,t,d])=>`<div class="check ${reviewed[k]?"rev":""}"><div><b>${t}</b><p>${d}</p></div>
+    <button class="mini" data-k="${k}">${reviewed[k]?"✓ Reviewed":"Mark as reviewed"}</button></div>`).join("")+
+    `<p class="tag">${DOCS.filter(d=>reviewed[d[0]]).length} of ${DOCS.length} reviewed. A second person should check before filing.</p>`;
+  $("checks").querySelectorAll("button").forEach(b=>b.onclick=()=>{reviewed[b.dataset.k]=!reviewed[b.dataset.k];renderPack()});
+  $("timecard2").innerHTML = timeCard();
+}
+// Builds the sample CSV text from the current decisions
+function buildCsv(){
+  const q = v => '"'+String(v).replace(/"/g,'""')+'"';
+  const r = compute();
+  const rows = [["Atesta sample claim pack (illustrative, dummy data)"],[],
+    ["Computation"],["Net ITC",r.net],["Export Turnover",EXPORT_TURNOVER],["Adjusted Total Turnover",ADJUSTED_TURNOVER],
+    ["Estimated maximum claim (not an assured refund)",Math.round(r.refund)],[],
+    ["Invoice no.","Supplier GSTIN","Invoice amount","ITC","Status","Decision","Counted in Net ITC"],
+    ...INVOICES.map(x=>[x.no,x.gstin,x.amount,x.itc,STATUS[x.status].label,x.status==="M"?"-":LABEL[decisions[x.id]],counts(x)?"Yes":"No"]),[],
+    ["Checklist","Reviewed"],...DOCS.map(d=>[d[1],reviewed[d[0]]?"Yes":"No"])];
+  return rows.map(r=>r.map(q).join(",")).join("\r\n");
+}
+// Download: tries an automatic save, and always shows a visible link, copy button and preview as backups
+$("dl").onclick = ()=>{
+  const csv = buildCsv(), name = "atesta_sample_claim_pack.csv";
+  const href = URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
+  const a = document.createElement("a");
+  a.href = href; a.download = name; document.body.appendChild(a);
+  try{ a.click(); }catch(e){}
+  a.remove();
+  $("toast").textContent = "Sample pack ready. If your browser did not save it, use the link below.";
+  $("dlfallback").innerHTML = `<div class="card"><p style="margin:0 0 8px"><a href="${href}" download="${name}"><b>Save ${name}</b></a>
+    &nbsp;<button class="mini" id="cp">Copy CSV</button></p>
+    <details><summary class="tag">Preview file contents</summary><pre style="overflow:auto;font-size:12px;max-height:240px"></pre></details></div>`;
+  $("dlfallback").querySelector("pre").textContent = csv;
+  $("cp").onclick = ()=>{
+    const done = ()=>{ $("cp").textContent = "Copied"; };
+    if(navigator.clipboard) navigator.clipboard.writeText(csv).then(done,()=>{ fallbackCopy(csv); done(); });
+    else { fallbackCopy(csv); done(); }
   };
-  $("reset").onclick = function(){
-    mn = Infinity; mx = -Infinity; sum = 0; cnt = 0; hist = [];
-    $("min").textContent = $("avg").textContent = $("max").textContent = "--";
-    $("log").innerHTML = '<li class="note">No alerts yet.</li>'; draw();
-  };
-  $("vol").oninput = function(){ vol = parseFloat(this.value); };
-  $("cal").oninput = function(){ offset = parseFloat(this.value); $("calv").textContent = (offset > 0 ? "+" : "") + offset; };
-  window.addEventListener("resize", draw);
-  draw();
-})();
+};
+function fallbackCopy(t){ const x=document.createElement("textarea"); x.value=t; document.body.appendChild(x); x.select(); try{document.execCommand("copy")}catch(e){} x.remove(); }
+
+/* =========================================================
+   NAVIGATION + STEPPER
+   ========================================================= */
+function go(n){ step = Math.max(0,Math.min(STEPS.length-1,n)); update(); window.scrollTo(0,0); }
+function update(){
+  STEPS.forEach((_,i)=>$("s"+(i+1)).classList.toggle("on",i===step));
+  $("stepper").innerHTML = STEPS.map((t,i)=>`<li><button data-i="${i}" class="${i===step?"on":i<step?"done":""}" ${!loaded&&i>0?"disabled":""}>${i+1}. ${t}</button></li>`).join("");
+  $("stepper").querySelectorAll("button").forEach(b=>b.onclick=()=>go(+b.dataset.i));
+  $("back").disabled = step===0;
+  $("next").disabled = step===STEPS.length-1 || (step===0 && !loaded);
+  [null,renderReconcile,renderExceptions,renderComputation,renderPack][step] && [null,renderReconcile,renderExceptions,renderComputation,renderPack][step]();
+}
+$("back").onclick = ()=>go(step-1);
+$("next").onclick = ()=>go(step+1);
+
+renderDrops(); update();
 </script>
 </body>
 </html>
